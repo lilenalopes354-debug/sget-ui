@@ -9,6 +9,7 @@ export default function Navbar() {
             <div className="nav-links">
                 <Link to="/">Painel</Link>
                 <Link to="/escalas">Escalas</Link>
+                <Link to="/equipes">Equipes</Link>
                 <Link to="/nova">Nova escala</Link>
             </div>
 
