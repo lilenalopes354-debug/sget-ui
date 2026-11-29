@@ -9,27 +9,31 @@ const apiBaseUrl = /\/api$/i.test(normalizedApiUrl)
 const api = axios.create({
     baseURL: apiBaseUrl,
     withCredentials: true,
-    withXSRFToken: true,
 });
 
-function readCookie(name) {
-    const cookie = document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith(`${name}=`));
+let csrfToken = null;
 
-    return cookie ? decodeURIComponent(cookie.slice(name.length + 1)) : null;
+function rememberCsrfToken(response) {
+    if (response.config.url?.endsWith('/auth/csrf')) {
+        if (typeof response.data !== 'string' || !response.data) {
+            throw new Error('A API retornou um token CSRF inválido.');
+        }
+        csrfToken = response.data;
+    }
+
+    return response;
 }
+
+api.interceptors.response.use(rememberCsrfToken);
 
 api.interceptors.request.use(async (config) => {
     const method = config.method?.toLowerCase();
     if (['post', 'put', 'patch', 'delete'].includes(method)) {
-        let token = readCookie('XSRF-TOKEN');
-        if (!token && !config.url?.includes('/auth/csrf')) {
+        if (!csrfToken && !config.url?.endsWith('/auth/csrf')) {
             await api.get('/auth/csrf');
-            token = readCookie('XSRF-TOKEN');
         }
-        if (token) {
-            config.headers.set('X-XSRF-TOKEN', token);
+        if (csrfToken) {
+            config.headers.set('X-XSRF-TOKEN', csrfToken);
         }
     }
 
