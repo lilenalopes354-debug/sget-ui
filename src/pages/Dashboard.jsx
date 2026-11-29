@@ -1,22 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
-import { useAuth } from '../contexts/useAuth';
 
 export default function Dashboard() {
-    const { user } = useAuth();
     const [counts, setCounts] = useState({ escalas: 0, equipes: 0, colaboradores: 0 });
     const [error, setError] = useState('');
 
     useEffect(() => {
-        Promise.all([api.get('/escalas'), api.get('/equipes'), api.get('/colaboradores')])
-            .then(([escalas, equipes, colaboradores]) => {
-                setCounts({
-                    escalas: escalas.data.length,
-                    equipes: equipes.data.length,
-                    colaboradores: colaboradores.data.length,
-                });
-            })
+        api.get('/dashboard/summary')
+            .then(({ data }) => setCounts(data))
             .catch(() => setError('Não foi possível carregar os indicadores do painel.'));
     }, []);
 
@@ -25,7 +17,7 @@ export default function Dashboard() {
             <section className="page-heading">
                 <div>
                     <p className="eyebrow">Visão geral</p>
-                    <h1>Olá, {user?.nome}</h1>
+                    <h1>Painel do SGET</h1>
                     <p className="muted">Acompanhe as informações do sistema de escalas.</p>
                 </div>
                 <Link className="button" to="/nova">Criar escala</Link>

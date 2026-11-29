@@ -10,7 +10,6 @@ export default function Navbar() {
                 <Link to="/">Painel</Link>
                 <Link to="/escalas">Escalas</Link>
                 <Link to="/nova">Nova escala</Link>
-                <Link to="/usuarios">Usuários</Link>
             </div>
 
             <div className="nav-account">
