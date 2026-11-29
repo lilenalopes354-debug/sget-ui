@@ -9,6 +9,8 @@ export default function Equipes() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
+    const [editingId, setEditingId] = useState(null);
+    const [editingForm, setEditingForm] = useState({ nome: '', descricao: '' });
 
     const carregarEquipes = async () => {
         const response = await api.get('/equipes');
@@ -59,9 +61,44 @@ export default function Equipes() {
         } catch (requestError) {
             setError(requestError.response?.data?.detail
                 || requestError.response?.data?.message
-                || 'Não foi possível excluir a equipe.');
+                || (requestError.response?.status === 403
+                    ? 'A API ainda não foi atualizada para permitir esta ação. Aguarde o deploy do Render.'
+                    : 'Não foi possível excluir a equipe.'));
         } finally {
             setDeletingId(null);
+        }
+    };
+
+    const iniciarEdicao = (equipe) => {
+        setError('');
+        setMessage('');
+        setEditingId(equipe.id);
+        setEditingForm({ nome: equipe.nome, descricao: equipe.descricao || '' });
+    };
+
+    const salvarEdicao = async (event, equipeId) => {
+        event.preventDefault();
+        setError('');
+        setMessage('');
+        setSaving(true);
+        try {
+            const response = await api.put(`/equipes/${equipeId}`, {
+                nome: editingForm.nome.trim(),
+                descricao: editingForm.descricao.trim() || null,
+            });
+            setEquipes((current) => current.map((equipe) => (
+                equipe.id === equipeId ? response.data : equipe
+            )));
+            setEditingId(null);
+            setMessage('Equipe atualizada com sucesso.');
+        } catch (requestError) {
+            setError(requestError.response?.data?.detail
+                || requestError.response?.data?.message
+                || (requestError.response?.status === 403
+                    ? 'A API ainda não foi atualizada para permitir esta ação. Aguarde o deploy do Render.'
+                    : 'Não foi possível atualizar a equipe.'));
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -114,20 +151,74 @@ export default function Equipes() {
                                 <tbody>
                                     {equipes.map((equipe) => (
                                         <tr key={equipe.id}>
-                                            <td>{equipe.nome}</td>
-                                            <td>{equipe.descricao || '—'}</td>
-                                            <td>
-                                                <div className="row-actions">
-                                                    <button
-                                                        className="button danger small"
-                                                        type="button"
-                                                        disabled={deletingId === equipe.id}
-                                                        onClick={() => excluirEquipe(equipe)}
+                                            {editingId === equipe.id ? (
+                                                <td colSpan="3">
+                                                    <form
+                                                        className="team-edit-form"
+                                                        onSubmit={(event) => salvarEdicao(event, equipe.id)}
                                                     >
-                                                        {deletingId === equipe.id ? 'Excluindo...' : 'Excluir'}
-                                                    </button>
-                                                </div>
-                                            </td>
+                                                        <label htmlFor={`equipe-nome-${equipe.id}`}>Nome</label>
+                                                        <input
+                                                            id={`equipe-nome-${equipe.id}`}
+                                                            required
+                                                            maxLength="100"
+                                                            value={editingForm.nome}
+                                                            onChange={(event) => setEditingForm({
+                                                                ...editingForm,
+                                                                nome: event.target.value,
+                                                            })}
+                                                        />
+                                                        <label htmlFor={`equipe-descricao-${equipe.id}`}>
+                                                            Descrição
+                                                        </label>
+                                                        <input
+                                                            id={`equipe-descricao-${equipe.id}`}
+                                                            maxLength="255"
+                                                            value={editingForm.descricao}
+                                                            onChange={(event) => setEditingForm({
+                                                                ...editingForm,
+                                                                descricao: event.target.value,
+                                                            })}
+                                                        />
+                                                        <div className="row-actions">
+                                                            <button className="button small" type="submit"
+                                                                disabled={saving}>
+                                                                {saving ? 'Salvando...' : 'Salvar'}
+                                                            </button>
+                                                            <button className="button secondary small" type="button"
+                                                                onClick={() => setEditingId(null)}>
+                                                                Cancelar
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                            ) : (
+                                                <>
+                                                    <td>{equipe.nome}</td>
+                                                    <td>{equipe.descricao || '—'}</td>
+                                                    <td>
+                                                        <div className="row-actions">
+                                                            <button
+                                                                className="button secondary small"
+                                                                type="button"
+                                                                onClick={() => iniciarEdicao(equipe)}
+                                                            >
+                                                                Editar
+                                                            </button>
+                                                            <button
+                                                                className="button danger small"
+                                                                type="button"
+                                                                disabled={deletingId === equipe.id}
+                                                                onClick={() => excluirEquipe(equipe)}
+                                                            >
+                                                                {deletingId === equipe.id
+                                                                    ? 'Excluindo...'
+                                                                    : 'Excluir'}
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </>
+                                            )}
                                         </tr>
                                     ))}
                                     {equipes.length === 0 && (
