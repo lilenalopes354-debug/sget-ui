@@ -97,3 +97,9 @@ O histórico completo e o estado atual estão no [repositório GitHub da interfa
 - A configuração [`vercel.json`](vercel.json) preserva as rotas do React Router em acesso direto e atualização da página.
 - O repositório não contém credenciais nem prova de implantação; configure variáveis no provedor e valide os serviços após publicar.
 - O build pode ser verificado com `npm run build`; o lint com `npm run lint`.
+
+### Publicar na Vercel
+
+Importe o repositório `sget-ui` na Vercel, mantendo a branch `main` e o diretório raiz do projeto. A configuração versionada define `npm run build`, saída `dist` e fallback para as rotas da SPA. Cadastre `VITE_API_URL` como `https://<dominio-da-api>/api` nas variáveis do projeto e faça um novo deploy. Configure também no Render o CORS com a origem pública da Vercel (ou, preferencialmente, o domínio próprio da UI).
+
+Como a autenticação depende de cookies de sessão e CSRF, o uso dos domínios padrões Vercel/Render pode ser afetado por bloqueios de cookies de terceiros no navegador. Para produção, prefira domínios próprios sob o mesmo domínio registrável, por exemplo `app.exemplo.com` e `api.exemplo.com`, ambos com HTTPS.
