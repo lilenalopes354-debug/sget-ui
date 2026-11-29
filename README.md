@@ -72,20 +72,20 @@ O histórico completo e o estado atual estão no [repositório GitHub da interfa
 
 ## Entrega 4 — autenticação, painel e usuários
 
-| Tarefa implementada | Projeto | Evidência |
-|---|---|---|
-| Criar tela de login com mensagens de erro | UI | [`Login.jsx`](src/pages/Login.jsx), integrada a `POST /api/auth/login`. |
-| Manter sessão no servidor e restaurar usuário ao recarregar | UI | [`AuthContext.jsx`](src/contexts/AuthContext.jsx), usando cookie de sessão HTTP. |
-| Proteger rotas da aplicação para usuários autenticados | UI | Guardas de rota em [`App.jsx`](src/App.jsx). |
-| Encerrar sessão pela navegação | UI | Botão de saída em [`Navbar.jsx`](src/components/Navbar.jsx). |
-| Solicitar link de recuperação por e-mail | UI | [`RecuperarSenha.jsx`](src/pages/RecuperarSenha.jsx); SMTP precisa estar configurado na API. |
-| Redefinir senha com token e confirmação | UI | [`RedefinirSenha.jsx`](src/pages/RedefinirSenha.jsx), validação de confirmação e comprimento mínimo. |
-| Exibir dashboard com contagens de escalas, equipes e colaboradores | UI | [`Dashboard.jsx`](src/pages/Dashboard.jsx), consumindo os três recursos da API. |
-| Restringir a área administrativa a administradores | UI | Proteção `adminOnly` em [`App.jsx`](src/App.jsx). |
-| Criar contas com perfil definido por administrador | UI | Formulário em [`Usuarios.jsx`](src/pages/Usuarios.jsx), sem rota pública de cadastro. |
-| Listar contas e alterar perfil/status | UI | Tabela e operações administrativas em [`Usuarios.jsx`](src/pages/Usuarios.jsx). |
-| Enviar cookies de sessão e token CSRF nos pedidos da SPA | UI | [`api.js`](src/services/api.js), `withCredentials` e cabeçalho `X-XSRF-TOKEN`. |
-| Configurar fallback de rotas para hospedagem da SPA na Vercel | UI | [`vercel.json`](vercel.json), redirecionando rotas do React Router para a entrada da aplicação. |
+| Tarefa implementada | Projeto | Status | Commit | Evidência |
+|---|---|---|---|---|
+| Criar tela de login com mensagens de erro | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | [`Login.jsx`](src/pages/Login.jsx), integrada a `POST /api/auth/login`. |
+| Manter sessão no servidor e restaurar usuário ao recarregar | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | [`AuthContext.jsx`](src/contexts/AuthContext.jsx), usando cookie de sessão HTTP. |
+| Proteger rotas da aplicação para usuários autenticados | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | Guardas de rota em [`App.jsx`](src/App.jsx). |
+| Encerrar sessão pela navegação | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | Botão de saída em [`Navbar.jsx`](src/components/Navbar.jsx). |
+| Solicitar link de recuperação por e-mail | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | [`RecuperarSenha.jsx`](src/pages/RecuperarSenha.jsx); SMTP precisa estar configurado na API. |
+| Redefinir senha com token e confirmação | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | [`RedefinirSenha.jsx`](src/pages/RedefinirSenha.jsx), validação de confirmação e comprimento mínimo. |
+| Exibir dashboard com contagens de escalas, equipes e colaboradores | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | [`Dashboard.jsx`](src/pages/Dashboard.jsx), consumindo os três recursos da API. |
+| Restringir a área administrativa a administradores | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | Proteção `adminOnly` em [`App.jsx`](src/App.jsx). |
+| Criar contas com perfil definido por administrador | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | Formulário em [`Usuarios.jsx`](src/pages/Usuarios.jsx), sem rota pública de cadastro. |
+| Listar contas e alterar perfil/status | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | Tabela e operações administrativas em [`Usuarios.jsx`](src/pages/Usuarios.jsx). |
+| Enviar cookies de sessão e token CSRF nos pedidos da SPA | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | [`api.js`](src/services/api.js), `withCredentials` e cabeçalho `X-XSRF-TOKEN`. |
+| Configurar fallback de rotas para hospedagem da SPA na Vercel | UI | Implementada | [`45aea57`](https://github.com/lilenalopes354-debug/sget-ui/commit/45aea57) | [`vercel.json`](vercel.json), redirecionando rotas do React Router para a entrada da aplicação. |
 
 `npm run build` e `npm run lint` passaram após estas alterações. Não há suíte automatizada de navegador configurada neste projeto; portanto o build/lint não substitui evidência E2E dos fluxos visuais. A recuperação por e-mail também depende de SMTP e deve ser validada no ambiente implantado. As ações recomendadas no encontro não foram especificadas e não foram presumidas.
 
