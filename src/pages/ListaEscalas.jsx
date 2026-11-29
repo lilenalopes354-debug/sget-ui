@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { useAuth } from '../contexts/useAuth';
 
 export default function ListaEscalas() {
     const [escalas, setEscalas] = useState([]);
+    const [error, setError] = useState('');
     const navigate = useNavigate();
+    const { user } = useAuth();
 
-    // Função separada para carregar as escalas, para podermos reutilizá-la
     const carregarEscalas = () => {
         api.get('/escalas')
             .then(response => {
@@ -14,26 +16,23 @@ export default function ListaEscalas() {
             })
             .catch(error => {
                 console.error("Erro ao buscar escalas:", error);
+                setError('Não foi possível carregar as escalas.');
             });
     };
 
-    // Executa ao abrir a página
     useEffect(() => {
         carregarEscalas();
     }, []);
 
-    // Nova função para eliminar a escala
     const handleDelete = (id) => {
-        // Pede uma confirmação para evitar cliques acidentais
-        if (window.confirm("Tem a certeza que deseja eliminar esta escala?")) {
+        if (window.confirm("Tem certeza que deseja excluir esta escala?")) {
             api.delete(`/escalas/${id}`)
                 .then(() => {
-                    alert("Escala eliminada com sucesso!");
-                    carregarEscalas(); // Atualiza a lista na tela
+                    carregarEscalas();
                 })
                 .catch(error => {
                     console.error("Erro ao eliminar escala:", error);
-                    alert("Ocorreu um erro ao tentar eliminar a escala.");
+                    setError('Não foi possível excluir a escala.');
                 });
         }
     };
@@ -44,6 +43,7 @@ export default function ListaEscalas() {
             <hr />
             
             <h3>Escalas Cadastradas</h3>
+            {error && <p className="notice error" role="alert">{error}</p>}
             
             <button onClick={() => navigate('/nova')} style={{ marginBottom: '20px', padding: '10px', cursor: 'pointer', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '4px' }}>
                 + Nova Escala
@@ -59,7 +59,6 @@ export default function ListaEscalas() {
                             📅 Data: {escala.data} | ⏰ {escala.horaInicio} às {escala.horaFim} <br />
                             👥 Equipe: {escala.equipe ? escala.equipe.nome : 'Sem equipe'} <br />
                             
-                            {/* Botões de Editar e Eliminar lado a lado */}
                             <div style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
                                 <button 
                                     onClick={() => navigate(`/editar/${escala.id}`)} 
@@ -68,12 +67,14 @@ export default function ListaEscalas() {
                                     ✏️ Editar
                                 </button>
 
-                                <button 
-                                    onClick={() => handleDelete(escala.id)} 
-                                    style={{ padding: '5px 10px', cursor: 'pointer', backgroundColor: '#ff4d4d', color: 'white', border: 'none', borderRadius: '3px' }}
-                                >
-                                    🗑️ Eliminar
-                                </button>
+                                {user?.perfil === 'ADMIN' && (
+                                    <button
+                                        onClick={() => handleDelete(escala.id)}
+                                        style={{ padding: '5px 10px', cursor: 'pointer', backgroundColor: '#ff4d4d', color: 'white', border: 'none', borderRadius: '3px' }}
+                                    >
+                                        🗑️ Excluir
+                                    </button>
+                                )}
                             </div>
                         </li>
                     ))}

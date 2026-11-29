@@ -13,7 +13,7 @@ Interface web do Sistema de Gestão de Escalas de Trabalho (SGET), integrada à 
 
 ## Executar localmente
 
-Requisitos: Node.js e a API disponível em `http://localhost:8080/api`.
+Requisitos: Node.js e a API disponível em `http://localhost:8080/api`. Configure o endereço com `VITE_API_URL` se a API estiver em outro host.
 
 ```powershell
 npm ci
@@ -21,6 +21,8 @@ npm run dev
 ```
 
 O Vite inicia, por padrão, em `http://localhost:5173`. A origem está permitida na configuração CORS local da API.
+
+O acesso exige uma conta criada por um administrador. Configure a conta administrativa inicial na API com `SGET_ADMIN_EMAIL` e `SGET_ADMIN_PASSWORD`; a interface não oferece cadastro público.
 
 ## Verificações disponíveis
 
@@ -67,3 +69,31 @@ Este fluxo foi uma verificação manual nesta sessão; o repositório ainda não
 - [`010d44c` — Adiciona barra de navegação global](https://github.com/lilenalopes354-debug/sget-ui/commit/010d44c4a20e6f95e63bb3987c7d5facfa876cfc)
 
 O histórico completo e o estado atual estão no [repositório GitHub da interface](https://github.com/lilenalopes354-debug/sget-ui).
+
+## Entrega 4 — autenticação, painel e usuários
+
+| Tarefa implementada | Projeto | Evidência |
+|---|---|---|
+| Criar tela de login com mensagens de erro | UI | [`Login.jsx`](src/pages/Login.jsx), integrada a `POST /api/auth/login`. |
+| Manter sessão no servidor e restaurar usuário ao recarregar | UI | [`AuthContext.jsx`](src/contexts/AuthContext.jsx), usando cookie de sessão HTTP. |
+| Proteger rotas da aplicação para usuários autenticados | UI | Guardas de rota em [`App.jsx`](src/App.jsx). |
+| Encerrar sessão pela navegação | UI | Botão de saída em [`Navbar.jsx`](src/components/Navbar.jsx). |
+| Solicitar link de recuperação por e-mail | UI | [`RecuperarSenha.jsx`](src/pages/RecuperarSenha.jsx); SMTP precisa estar configurado na API. |
+| Redefinir senha com token e confirmação | UI | [`RedefinirSenha.jsx`](src/pages/RedefinirSenha.jsx), validação de confirmação e comprimento mínimo. |
+| Exibir dashboard com contagens de escalas, equipes e colaboradores | UI | [`Dashboard.jsx`](src/pages/Dashboard.jsx), consumindo os três recursos da API. |
+| Restringir a área administrativa a administradores | UI | Proteção `adminOnly` em [`App.jsx`](src/App.jsx). |
+| Criar contas com perfil definido por administrador | UI | Formulário em [`Usuarios.jsx`](src/pages/Usuarios.jsx), sem rota pública de cadastro. |
+| Listar contas e alterar perfil/status | UI | Tabela e operações administrativas em [`Usuarios.jsx`](src/pages/Usuarios.jsx). |
+| Enviar cookies de sessão e token CSRF nos pedidos da SPA | UI | [`api.js`](src/services/api.js), `withCredentials` e cabeçalho `X-XSRF-TOKEN`. |
+| Configurar fallback de rotas para hospedagem da SPA na Vercel | UI | [`vercel.json`](vercel.json), redirecionando rotas do React Router para a entrada da aplicação. |
+
+`npm run build` e `npm run lint` passaram após estas alterações. Não há suíte automatizada de navegador configurada neste projeto; portanto o build/lint não substitui evidência E2E dos fluxos visuais. A recuperação por e-mail também depende de SMTP e deve ser validada no ambiente implantado. As ações recomendadas no encontro não foram especificadas e não foram presumidas.
+
+## Configuração da interface em produção
+
+- Defina `VITE_API_URL` com a URL base da API, incluindo `/api`.
+- Configure na API a origem exata da UI em `APP_CORS_ALLOWED_ORIGINS` e a base pública em `APP_UI_BASE_URL`.
+- Se UI e API estiverem em sites diferentes, os cookies precisam usar `SameSite=None` e `Secure=true`, com HTTPS nas duas origens.
+- A configuração [`vercel.json`](vercel.json) preserva as rotas do React Router em acesso direto e atualização da página.
+- O repositório não contém credenciais nem prova de implantação; configure variáveis no provedor e valide os serviços após publicar.
+- O build pode ser verificado com `npm run build`; o lint com `npm run lint`.

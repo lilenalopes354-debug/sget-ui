@@ -1,26 +1,31 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/useAuth';
 
 export default function Navbar() {
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+
+    const sair = async () => {
+        try {
+            await logout();
+            navigate('/login');
+        } catch {
+            window.alert('Não foi possível encerrar a sessão. Tente novamente.');
+        }
+    };
+
     return (
-        <nav style={{ 
-            backgroundColor: '#282c34', 
-            padding: '15px 30px', 
-            color: 'white', 
-            display: 'flex', 
-            alignItems: 'center',
-            gap: '30px', 
-            marginBottom: '20px',
-            boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
-        }}>
-            <h2 style={{ margin: 0, color: '#61dafb' }}>📅 SGET</h2>
-            
-            <div style={{ display: 'flex', gap: '15px' }}>
-                <Link to="/" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>
-                    📋 Listar Escalas
-                </Link>
-                <Link to="/nova" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>
-                    ➕ Nova Escala
-                </Link>
+        <nav className="navbar">
+            <Link className="brand" to="/">SGET</Link>
+            <div className="nav-links">
+                <Link to="/">Painel</Link>
+                <Link to="/escalas">Escalas</Link>
+                <Link to="/nova">Nova escala</Link>
+                {user?.perfil === 'ADMIN' && <Link to="/usuarios">Usuários</Link>}
+            </div>
+            <div className="nav-account">
+                <span>{user?.nome}</span>
+                <button className="button secondary small" onClick={sair}>Sair</button>
             </div>
         </nav>
     );

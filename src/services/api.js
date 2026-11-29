@@ -1,8 +1,33 @@
 import axios from 'axios';
 
 const api = axios.create({
-    // Este é o endereço onde o seu backend Spring Boot está rodando
-    baseURL: 'http://localhost:8080/api',
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+    withCredentials: true,
+    withXSRFToken: true,
+});
+
+function readCookie(name) {
+    const cookie = document.cookie
+        .split('; ')
+        .find((entry) => entry.startsWith(`${name}=`));
+
+    return cookie ? decodeURIComponent(cookie.slice(name.length + 1)) : null;
+}
+
+api.interceptors.request.use(async (config) => {
+    const method = config.method?.toLowerCase();
+    if (['post', 'put', 'patch', 'delete'].includes(method)) {
+        let token = readCookie('XSRF-TOKEN');
+        if (!token && !config.url?.includes('/auth/csrf')) {
+            await api.get('/auth/csrf');
+            token = readCookie('XSRF-TOKEN');
+        }
+        if (token) {
+            config.headers.set('X-XSRF-TOKEN', token);
+        }
+    }
+
+    return config;
 });
 
 export default api;
