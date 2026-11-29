@@ -91,7 +91,7 @@ O histórico completo e o estado atual estão no [repositório GitHub da interfa
 
 ## Configuração da interface em produção
 
-- Defina `VITE_API_URL` com a URL base da API, incluindo `/api`.
+- Defina `VITE_API_URL` com a URL base da API; o cliente acrescenta `/api` se o valor não o contiver (por exemplo, `https://pii-sget-api.onrender.com` ou `https://pii-sget-api.onrender.com/api`).
 - Configure na API a origem exata da UI em `APP_CORS_ALLOWED_ORIGINS` e a base pública em `APP_UI_BASE_URL`.
 - Se UI e API estiverem em sites diferentes, os cookies precisam usar `SameSite=None` e `Secure=true`, com HTTPS nas duas origens.
 - A configuração [`vercel.json`](vercel.json) preserva as rotas do React Router em acesso direto e atualização da página.

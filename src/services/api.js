@@ -1,7 +1,13 @@
 import axios from 'axios';
 
+const configuredApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const normalizedApiUrl = configuredApiUrl.replace(/\/+$/, '');
+const apiBaseUrl = /\/api$/i.test(normalizedApiUrl)
+    ? normalizedApiUrl
+    : `${normalizedApiUrl}/api`;
+
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+    baseURL: apiBaseUrl,
     withCredentials: true,
     withXSRFToken: true,
 });
