@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
 import ListaEscalas from './pages/ListaEscalas';
 import NovaEscala from './pages/NovaEscala';
 import EditarEscala from './pages/EditarEscala';
@@ -27,7 +28,9 @@ function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }
